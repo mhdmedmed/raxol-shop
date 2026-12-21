@@ -1,0 +1,82 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>إنشاء متجرك - RAXOL Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Cairo",sans-serif}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0a2540,#1a56db);padding:20px}
+.card{background:#fff;border-radius:16px;padding:40px;width:100%;max-width:460px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.logo{text-align:center;font-size:26px;font-weight:800;color:#0a2540;margin-bottom:8px}
+.logo span{color:#eab308}
+.subtitle{text-align:center;color:#64748b;font-size:14px;margin-bottom:25px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#1e293b}
+input{width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;margin-bottom:16px;outline:none;transition:.2s}
+input:focus{border-color:#1a56db;box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+.slug-preview{font-size:12px;color:#1a56db;margin-top:-10px;margin-bottom:16px;direction:ltr;text-align:left}
+button{width:100%;padding:13px;background:#facc15;color:#0a2540;border:none;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer;transition:.2s}
+button:hover{background:#eab308}
+button:disabled{opacity:.6;cursor:not-allowed}
+.msg{text-align:center;margin-top:15px;font-size:13px;padding:10px;border-radius:6px}
+.msg.error{background:#fee2e2;color:#dc2626}
+.msg.success{background:#dcfce7;color:#16a34a}
+.login-link{text-align:center;margin-top:15px;font-size:13px;color:#64748b}
+.login-link a{color:#1a56db;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="logo">RAXOL <span>Shop</span></div>
+<div class="subtitle">أنشئ متجرك الإلكتروني في دقيقة</div>
+<form id="registerForm">
+<label>اسم المتجر</label>
+<input type="text" id="storeName" placeholder="مثال: متجر النور" required>
+<label>رابط المتجر (Slug)</label>
+<input type="text" id="slug" placeholder="nour-shop" required pattern="[a-z0-9-]+">
+<div class="slug-preview" id="slugPreview">nour-shop.yourdomain.com</div>
+<label>البريد الإلكتروني</label>
+<input type="email" id="email" placeholder="you@example.com" required>
+<label>كلمة المرور</label>
+<input type="password" id="password" placeholder="6 أحرف على الأقل" minlength="6" required>
+<button type="submit" id="submitBtn">إنشاء المتجر</button>
+<div id="msg" class="msg" style="display:none"></div>
+</form>
+<div class="login-link">لديك متجر بالفعل <a href="login.html">تسجيل الدخول</a></div>
+</div>
+<script>
+const API_URL='http://localhost:5000';
+const slugInput=document.getElementById('slug');
+const preview=document.getElementById('slugPreview');
+slugInput.addEventListener('input',()=>{
+  slugInput.value=slugInput.value.toLowerCase().replace(/[^a-z0-9-]/g,'');
+  preview.textContent=window.location.origin+'/store/'+(slugInput.value||'your-store');
+});
+document.getElementById('registerForm').addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  const btn=document.getElementById('submitBtn');
+  const msg=document.getElementById('msg');
+  btn.disabled=true;btn.textContent='جاري الإنشاء...';msg.style.display='none';
+  try{
+    const res=await fetch(API_URL+'/api/register',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        storeName:document.getElementById('storeName').value,
+        slug:document.getElementById('slug').value,
+        email:document.getElementById('email').value,
+        password:document.getElementById('password').value
+      })
+    });
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.error||'حدث خطأ');
+    msg.className='msg success';
+	msg.textContent='✅ تم إنشاء متجرك! رابطك: '+window.location.origin+'/store/'+data.store.slug;
+    msg.style.display='block';
+    setTimeout(()=>location.href='login.html',2500);
+  }catch(err){
+    msg.className='msg error';msg.textContent=' '+err.message;msg.style.display='block';
+  }finally{btn.disabled=false;btn.textContent='إنشاء المتجر';}
+});
+</script>
+</body>
+</html>

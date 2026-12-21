@@ -1,0 +1,473 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم - RAXOL Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+  body { background: #f4f7fb; color: #1e293b; }
+
+  .topbar {
+    background: #0a2540; color: #fff; padding: 15px 5%;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .topbar h1 { font-size: 18px; }
+  .topbar h1 span { color: #facc15; }
+  .logout-btn {
+    background: #dc2626; color: #fff; border: none; padding: 8px 16px;
+    border-radius: 6px; cursor: pointer; font-weight: 600;
+  }
+
+  .container { max-width: 1300px; margin: 25px auto; padding: 0 20px; }
+
+  .store-link-bar {
+    background: #eef2ff; padding: 12px 20px; border-radius: 10px;
+    margin-bottom: 20px; display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .store-link-bar strong { color: #0a2540; }
+  .store-link-bar span {
+    color: #1a56db; font-weight: 600; direction: ltr;
+    display: inline-block; margin-right: 8px;
+  }
+  .copy-btn {
+    background: #1a56db; color: #fff; border: none; padding: 8px 16px;
+    border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;
+  }
+  .copy-btn:hover { background: #1e40af; }
+
+  .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab {
+    padding: 10px 20px; background: #fff; border-radius: 8px; cursor: pointer;
+    font-weight: 600; border: 1px solid #e2e8f0; transition: .2s;
+  }
+  .tab:hover { border-color: #1a56db; }
+  .tab.active { background: #1a56db; color: #fff; border-color: #1a56db; }
+
+  .panel {
+    background: #fff; border-radius: 12px; padding: 25px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.05);
+  }
+  .panel h2 { margin-bottom: 20px; font-size: 18px; color: #0a2540; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+  @media(max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+  input, textarea {
+    width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px;
+    font-size: 14px; outline: none; font-family: inherit;
+  }
+  input:focus, textarea:focus { border-color: #1a56db; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+
+  .btn {
+    background: #facc15; color: #0a2540; border: none; padding: 11px 25px;
+    border-radius: 8px; font-weight: 700; cursor: pointer;
+  }
+  .btn:hover { background: #eab308; }
+
+  .btn-sm {
+    padding: 5px 10px; font-size: 12px; border-radius: 6px; border: none;
+    cursor: pointer; font-weight: 600;
+  }
+  .btn-green { background: #dcfce7; color: #16a34a; }
+  .btn-green:hover { background: #bbf7d0; }
+  .btn-blue { background: #dbeafe; color: #1a56db; }
+  .btn-blue:hover { background: #bfdbfe; }
+  .btn-red { background: #fee2e2; color: #dc2626; }
+  .btn-red:hover { background: #fecaca; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13px; }
+  th, td {
+    padding: 10px 8px; text-align: right;
+    border-bottom: 1px solid #f1f5f9; vertical-align: top;
+  }
+  th { background: #f8fafc; font-weight: 700; color: #0a2540; font-size: 13px; }
+  .prod-img { width: 45px; height: 45px; object-fit: cover; border-radius: 6px; }
+
+  .status-pill {
+    padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    display: inline-block; white-space: nowrap;
+  }
+  .status-pending { background: #fef3c7; color: #b45309; }
+  .status-delivered { background: #dcfce7; color: #16a34a; }
+  .status-paid { background: #dcfce7; color: #16a34a; }
+  .status-cod { background: #fef3c7; color: #b45309; }
+
+  .items-list { font-size: 12px; line-height: 1.6; }
+  .items-list strong { color: #0a2540; }
+  .items-list .item-row {
+    display: flex; justify-content: space-between; gap: 10px;
+    border-bottom: 1px dashed #e2e8f0; padding: 2px 0;
+  }
+  .items-list .item-row:last-child { border-bottom: none; }
+
+  .empty { text-align: center; color: #64748b; padding: 30px; }
+
+  .msg { text-align: center; padding: 10px; border-radius: 6px; margin-bottom: 15px; display: none; }
+  .msg.success { background: #dcfce7; color: #16a34a; }
+  .msg.error { background: #fee2e2; color: #dc2626; }
+
+  .color-picker-row { display: flex; align-items: center; gap: 12px; }
+  .color-picker-row input[type="color"] {
+    width: 60px; height: 44px; padding: 3px; cursor: pointer;
+    border: 1px solid #e2e8f0; border-radius: 8px;
+  }
+
+  .logo-preview {
+    margin-top: 10px; padding: 10px; background: #f8fafc;
+    border-radius: 8px; text-align: center; display: none;
+  }
+  .logo-preview img { max-height: 60px; object-fit: contain; }
+
+  .actions-cell { display: flex; flex-direction: column; gap: 5px; }
+  .actions-cell button { width: 100%; }
+
+  .address-cell { font-size: 12px; color: #475569; max-width: 150px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>RAXOL <span>Shop</span> — لوحة التحكم</h1>
+  <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+</div>
+
+<div class="container">
+
+  <div class="store-link-bar">
+    <div>
+      <strong>🔗 رابط متجرك:</strong>
+      <span id="storeLink">...</span>
+    </div>
+    <button class="copy-btn" onclick="copyStoreLink()">📋 نسخ الرابط</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="products" onclick="switchTab('products')">📦 المنتجات</div>
+    <div class="tab" data-tab="orders" onclick="switchTab('orders')">🧾 الطلبات</div>
+    <div class="tab" data-tab="settings" onclick="switchTab('settings')">🎨 إعدادات المتجر</div>
+  </div>
+
+  <!-- المنتجات -->
+  <div id="productsPanel" class="panel">
+    <h2>إضافة منتج جديد</h2>
+    <div id="prodMsg" class="msg"></div>
+    <form id="productForm">
+      <div class="form-row">
+        <div><label>اسم المنتج</label><input type="text" id="pName" required></div>
+        <div><label>السعر (دج)</label><input type="number" id="pPrice" required></div>
+      </div>
+      <div class="form-row">
+        <div><label>السعر القديم (اختياري)</label><input type="number" id="pOldPrice"></div>
+        <div><label>رابط الصورة</label><input type="url" id="pImage" placeholder="https://..."></div>
+      </div>
+      <div style="margin-bottom:15px">
+        <label>الوصف (اختياري)</label>
+        <textarea id="pDesc" rows="2"></textarea>
+      </div>
+      <button type="submit" class="btn">➕ إضافة المنتج</button>
+    </form>
+
+    <h2 style="margin-top:30px">منتجاتي</h2>
+    <table id="productsTable">
+      <thead>
+        <tr><th>الصورة</th><th>الاسم</th><th>السعر</th><th>إجراء</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- الطلبات (جدول) -->
+  <div id="ordersPanel" class="panel" style="display:none">
+    <h2>🧾 الطلبات الواردة</h2>
+    <div style="overflow-x:auto">
+      <table id="ordersTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>العميل</th>
+            <th>الهاتف</th>
+            <th>العنوان</th>
+            <th>المنتجات</th>
+            <th>المجموع</th>
+            <th>الدفع</th>
+            <th>الحالة</th>
+            <th>التاريخ</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- الإعدادات -->
+  <div id="settingsPanel" class="panel" style="display:none">
+    <h2>🎨 هوية متجرك</h2>
+    <div id="settingsMsg" class="msg"></div>
+    <form id="settingsForm">
+      <div class="form-row">
+        <div><label>اسم المتجر</label><input type="text" id="sName" required></div>
+        <div><label>رقم الهاتف (اختياري)</label><input type="tel" id="sPhone"></div>
+      </div>
+      <div style="margin-bottom:15px">
+        <label>رابط الشعار (Logo URL)</label>
+        <input type="url" id="sLogo" placeholder="https://example.com/logo.png">
+        <div class="logo-preview" id="logoPreview">
+          <img id="logoPreviewImg" src="" alt="معاينة الشعار">
+        </div>
+      </div>
+      <div style="margin-bottom:15px">
+        <label>العنوان (اختياري)</label>
+        <input type="text" id="sAddress">
+      </div>
+      <div style="margin-bottom:15px">
+        <label>اللون الأساسي</label>
+        <div class="color-picker-row">
+          <input type="color" id="sColor" value="#0a2540">
+          <input type="text" id="sColorText" value="#0a2540" style="flex:1" placeholder="#0a2540">
+        </div>
+      </div>
+      <button type="submit" class="btn">💾 حفظ الإعدادات</button>
+    </form>
+  </div>
+
+</div>
+
+<script>
+  const API_URL = 'http://localhost:5000';
+  const token = localStorage.getItem('raxol_token');
+  if (!token) location.href = 'login.html';
+
+  const headers = {
+    'Authorization': 'Bearer ' + token,
+    'Content-Type': 'application/json'
+  };
+
+  function logout() {
+    localStorage.removeItem('raxol_token');
+    location.href = 'login.html';
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+    document.getElementById('productsPanel').style.display = tab === 'products' ? 'block' : 'none';
+    document.getElementById('ordersPanel').style.display = tab === 'orders' ? 'block' : 'none';
+    document.getElementById('settingsPanel').style.display = tab === 'settings' ? 'block' : 'none';
+    if (tab === 'orders') loadOrders();
+    if (tab === 'settings') loadSettings();
+  }
+
+  /* -------- رابط المتجر -------- */
+  async function loadStoreLink() {
+    try {
+      const res = await fetch(`${API_URL}/api/store-settings`, { headers });
+      const store = await res.json();
+      if (store.slug) {
+        const link = `${window.location.origin}/store/${store.slug}`;
+        document.getElementById('storeLink').textContent = link;
+        window._storeLink = link;
+      }
+    } catch (e) { console.error(e); }
+  }
+
+  function copyStoreLink() {
+    if (!window._storeLink) return;
+    navigator.clipboard.writeText(window._storeLink).then(() => alert('✅ تم نسخ الرابط!'))
+      .catch(() => alert('انسخ يدوياً: ' + window._storeLink));
+  }
+
+  /* -------- المنتجات -------- */
+  async function loadProducts() {
+    const res = await fetch(`${API_URL}/api/products`, { headers });
+    const products = await res.json();
+    const tbody = document.querySelector('#productsTable tbody');
+    if (!products.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty">لا توجد منتجات</td></tr>';
+      return;
+    }
+    tbody.innerHTML = products.map(p => `
+      <tr>
+        <td><img src="${p.image_url || 'https://via.placeholder.com/50'}" class="prod-img"></td>
+        <td>${p.name}</td>
+        <td>${Number(p.price).toLocaleString('ar-DZ')} دج</td>
+        <td><button class="btn-sm btn-red" onclick="deleteProduct(${p.id})">🗑 حذف</button></td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('productForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('prodMsg');
+    msg.style.display = 'none';
+    try {
+      const res = await fetch(`${API_URL}/api/products`, {
+        method: 'POST', headers,
+        body: JSON.stringify({
+          name: document.getElementById('pName').value,
+          price: parseFloat(document.getElementById('pPrice').value),
+          old_price: parseFloat(document.getElementById('pOldPrice').value) || null,
+          image_url: document.getElementById('pImage').value || null,
+          description: document.getElementById('pDesc').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      msg.className = 'msg success'; msg.textContent = '✅ تمت الإضافة'; msg.style.display = 'block';
+      e.target.reset(); loadProducts();
+    } catch (err) {
+      msg.className = 'msg error'; msg.textContent = '❌ ' + err.message; msg.style.display = 'block';
+    }
+  });
+
+  async function deleteProduct(id) {
+    if (!confirm('حذف المنتج؟')) return;
+    await fetch(`${API_URL}/api/products/${id}`, { method: 'DELETE', headers });
+    loadProducts();
+  }
+
+  /* -------- الطلبات (جدول) -------- */
+  async function loadOrders() {
+    const res = await fetch(`${API_URL}/api/orders`, { headers });
+    const orders = await res.json();
+    const tbody = document.querySelector('#ordersTable tbody');
+
+    if (!orders.length) {
+      tbody.innerHTML = '<tr><td colspan="10" class="empty">لا توجد طلبات</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = orders.map(o => {
+      const items = Array.isArray(o.items) ? o.items : [];
+      const itemsHtml = items.map(i => `
+        <div class="item-row">
+          <span>${i.name} × ${i.qty}</span>
+          <span style="color:#dc2626">${(i.price * i.qty).toLocaleString('ar-DZ')} دج</span>
+        </div>
+      `).join('');
+
+      const statusLabel = {
+        pending: '⏳ انتظار',
+        confirmed: '✅ مؤكد',
+        shipped: '🚚 شحن',
+        delivered: '📦 تسليم',
+        cancelled: '❌ ملغى'
+      }[o.status] || o.status;
+
+      const statusClass = o.status === 'delivered' ? 'status-delivered' : 'status-pending';
+
+      const paymentLabel = o.payment_status === 'paid' ? '💰 مدفوع' : '💵 عند الاستلام';
+      const paymentClass = o.payment_status === 'paid' ? 'status-paid' : 'status-cod';
+
+      return `
+        <tr>
+          <td><strong>#${o.id}</strong></td>
+          <td>${o.customer_name}</td>
+          <td>${o.customer_phone}</td>
+          <td class="address-cell">${o.customer_address || '-'}</td>
+          <td><div class="items-list">${itemsHtml || '—'}</div></td>
+          <td style="color:#dc2626;font-weight:700;white-space:nowrap">${Number(o.total).toLocaleString('ar-DZ')} دج</td>
+          <td><span class="status-pill ${paymentClass}">${paymentLabel}</span></td>
+          <td><span class="status-pill ${statusClass}">${statusLabel}</span></td>
+          <td style="font-size:11px;white-space:nowrap">${new Date(o.created_at).toLocaleDateString('ar-DZ')}</td>
+          <td>
+            <div class="actions-cell">
+              ${o.status !== 'delivered' ? `<button class="btn-sm btn-green" onclick="updateOrderStatus(${o.id},'delivered')">✅ تم التسليم</button>` : ''}
+              ${o.payment_status !== 'paid' ? `<button class="btn-sm btn-blue" onclick="updateOrderPayment(${o.id},'paid')">💰 تأكيد الدفع</button>` : ''}
+              <button class="btn-sm btn-red" onclick="deleteOrder(${o.id})">🗑 حذف</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function updateOrderStatus(id, status) {
+    if (!confirm('تغيير حالة الطلب إلى "تم التسليم"؟')) return;
+    await fetch(`${API_URL}/api/orders/${id}/status`, {
+      method: 'PUT', headers, body: JSON.stringify({ status })
+    });
+    loadOrders();
+  }
+
+  async function updateOrderPayment(id, payment_status) {
+    if (!confirm('تأكيد استلام الدفع؟')) return;
+    await fetch(`${API_URL}/api/orders/${id}/status`, {
+      method: 'PUT', headers, body: JSON.stringify({ payment_status })
+    });
+    loadOrders();
+  }
+
+  async function deleteOrder(id) {
+    if (!confirm('حذف الطلب نهائياً؟')) return;
+    await fetch(`${API_URL}/api/orders/${id}`, { method: 'DELETE', headers });
+    loadOrders();
+  }
+
+  /* -------- الإعدادات -------- */
+  async function loadSettings() {
+    try {
+      const res = await fetch(`${API_URL}/api/store-settings`, { headers });
+      const store = await res.json();
+      if (store.error) return;
+
+      document.getElementById('sName').value = store.name || '';
+      document.getElementById('sPhone').value = store.phone || '';
+      document.getElementById('sLogo').value = store.logo_url || '';
+      document.getElementById('sAddress').value = store.address || '';
+      document.getElementById('sColor').value = store.primary_color || '#0a2540';
+      document.getElementById('sColorText').value = store.primary_color || '#0a2540';
+      updateLogoPreview(store.logo_url || '');
+    } catch (e) { console.error(e); }
+  }
+
+  function updateLogoPreview(url) {
+    const preview = document.getElementById('logoPreview');
+    const img = document.getElementById('logoPreviewImg');
+    if (url) { img.src = url; preview.style.display = 'block'; }
+    else preview.style.display = 'none';
+  }
+
+  document.getElementById('sLogo').addEventListener('input', (e) => updateLogoPreview(e.target.value));
+  document.getElementById('sColor').addEventListener('input', (e) => document.getElementById('sColorText').value = e.target.value);
+  document.getElementById('sColorText').addEventListener('input', (e) => {
+    if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) document.getElementById('sColor').value = e.target.value;
+  });
+
+  document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('settingsMsg');
+    msg.style.display = 'none';
+    try {
+      const res = await fetch(`${API_URL}/api/store-settings`, {
+        method: 'PUT', headers,
+        body: JSON.stringify({
+          name: document.getElementById('sName').value,
+          phone: document.getElementById('sPhone').value,
+          logo_url: document.getElementById('sLogo').value,
+          address: document.getElementById('sAddress').value,
+          primary_color: document.getElementById('sColorText').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      msg.className = 'msg success';
+      msg.textContent = '✅ تم حفظ الإعدادات';
+      msg.style.display = 'block';
+      loadStoreLink();
+    } catch (err) {
+      msg.className = 'msg error';
+      msg.textContent = '❌ ' + err.message;
+      msg.style.display = 'block';
+    }
+  });
+
+  loadStoreLink();
+  loadProducts();
+</script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إتمام الطلب - RAXOL Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+  body { background: #f4f7fb; color: #1e293b; min-height: 100vh; }
+
+  .header {
+    background: #0a2540; color: #fff; padding: 15px 5%;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .header h1 { font-size: 20px; }
+  .header a { color: #facc15; text-decoration: none; font-size: 14px; }
+
+  .container {
+    max-width: 1000px; margin: 30px auto; padding: 0 20px;
+    display: grid; grid-template-columns: 1.5fr 1fr; gap: 25px;
+  }
+  @media(max-width: 768px) { .container { grid-template-columns: 1fr; } }
+
+  .card {
+    background: #fff; border-radius: 12px; padding: 25px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.05);
+  }
+  .card h2 { font-size: 18px; margin-bottom: 20px; color: #0a2540; }
+
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  input, textarea {
+    width: 100%; padding: 12px; border: 1px solid #e2e8f0;
+    border-radius: 8px; font-size: 14px; margin-bottom: 15px;
+    outline: none; font-family: inherit;
+  }
+  input:focus, textarea:focus { border-color: #1a56db; }
+
+  .order-item {
+    display: flex; gap: 12px; padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9; align-items: center;
+  }
+  .order-item img { width: 50px; height: 50px; object-fit: cover; border-radius: 6px; background: #f1f5f9; }
+  .order-item-info { flex: 1; font-size: 13px; }
+  .order-item-info h4 { font-size: 14px; margin-bottom: 3px; }
+  .order-item-price { color: #dc2626; font-weight: 700; }
+
+  .total-row {
+    display: flex; justify-content: space-between; padding-top: 15px;
+    font-size: 17px; font-weight: 800; color: #0a2540;
+  }
+  .submit-btn {
+    width: 100%; background: #facc15; color: #0a2540;
+    border: none; padding: 15px; border-radius: 10px;
+    font-weight: 800; font-size: 15px; cursor: pointer; margin-top: 20px;
+  }
+  .submit-btn:hover { background: #eab308; }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .msg {
+    padding: 12px; border-radius: 8px; margin-bottom: 15px;
+    font-size: 13px; display: none;
+  }
+  .msg.error { background: #fee2e2; color: #dc2626; }
+  .msg.success { background: #dcfce7; color: #16a34a; }
+
+  .empty-cart { text-align: center; padding: 50px 20px; color: #64748b; }
+  .empty-cart i { font-size: 60px; color: #cbd5e1; margin-bottom: 15px; display: block; }
+  .empty-cart a { color: #1a56db; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🛒 إتمام الطلب</h1>
+  <a href="javascript:history.back()">← العودة للمتجر</a>
+</div>
+
+<div class="container" id="checkoutContainer">
+  <!-- نموذج البيانات -->
+  <div class="card">
+    <h2>معلومات التوصيل</h2>
+    <div id="msg" class="msg"></div>
+    <form id="checkoutForm">
+      <label>الاسم الكامل</label>
+      <input type="text" id="name" required placeholder="محمد أحمد">
+      <label>رقم الهاتف</label>
+      <input type="tel" id="phone" required placeholder="05xxxxxxxx">
+      <label>العنوان الكامل</label>
+      <textarea id="address" rows="3" required placeholder="الولاية، البلدية، الشارع..."></textarea>
+      <button type="submit" class="submit-btn" id="submitBtn">
+        <i class="fa-solid fa-check"></i> تأكيد الطلب (الدفع عند الاستلام)
+      </button>
+    </form>
+  </div>
+
+  <!-- ملخص الطلب -->
+  <div class="card">
+    <h2>ملخص الطلب</h2>
+    <div id="orderItems"></div>
+    <div class="total-row">
+      <span>المجموع:</span>
+      <span id="orderTotal">0 دج</span>
+    </div>
+  </div>
+</div>
+
+<script src="/cart.js"></script>
+<script>
+  const API_URL = 'http://localhost:5000';
+
+  const params = new URLSearchParams(location.search);
+  const STORE_SLUG = params.get('store') || 'nour-shop';
+
+  // عرض ملخص الطلب
+  function renderSummary() {
+    const cart = getCart();
+    const container = document.getElementById('orderItems');
+    if (!cart.length) {
+      document.getElementById('checkoutContainer').innerHTML = `
+        <div class="card" style="grid-column:1/-1">
+          <div class="empty-cart">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <p>السلة فارغة</p>
+            <p style="margin-top:10px"><a href="/store/${STORE_SLUG}">← اذهب للمتجر وأضف منتجات</a></p>
+          </div>
+        </div>
+      `;
+      return;
+    }
+    container.innerHTML = cart.map(i => `
+      <div class="order-item">
+        <img src="${i.image || 'https://via.placeholder.com/50'}" alt="${i.name}">
+        <div class="order-item-info">
+          <h4>${i.name}</h4>
+          <div>الكمية: ${i.qty}</div>
+        </div>
+        <div class="order-item-price">${(i.price * i.qty).toLocaleString('ar-DZ')} دج</div>
+      </div>
+    `).join('');
+    document.getElementById('orderTotal').textContent = getCartTotal().toLocaleString('ar-DZ') + ' دج';
+  }
+
+  // إرسال الطلب
+  document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('submitBtn');
+    msg.style.display = 'none';
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الإرسال...';
+
+    try {
+      const cart = getCart();
+      const res = await fetch(`${API_URL}/api/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          store_slug: STORE_SLUG,
+          customer_name: document.getElementById('name').value,
+          customer_phone: document.getElementById('phone').value,
+          customer_address: document.getElementById('address').value,
+          items: cart,
+          total: getCartTotal()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'حدث خطأ');
+
+      // نجاح
+      localStorage.removeItem('raxol_cart');
+      document.getElementById('checkoutContainer').innerHTML = `
+        <div class="card" style="grid-column:1/-1;text-align:center;padding:60px 20px">
+          <i class="fa-solid fa-circle-check" style="font-size:64px;color:#16a34a;margin-bottom:20px"></i>
+          <h2 style="color:#0a2540;margin-bottom:10px">✅ تم استلام طلبك بنجاح!</h2>
+          <p style="color:#64748b;margin-bottom:5px">رقم الطلب: #${data.id}</p>
+          <p style="color:#64748b">سيتواصل معك التاجر قريباً لتأكيد التوصيل.</p>
+          <p style="margin-top:20px"><a href="/store/${STORE_SLUG}" style="color:#1a56db;font-weight:600">← العودة للمتجر</a></p>
+        </div>
+      `;
+    } catch (err) {
+      msg.className = 'msg error';
+      msg.textContent = '❌ ' + err.message;
+      msg.style.display = 'block';
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-check"></i> تأكيد الطلب (الدفع عند الاستلام)';
+    }
+  });
+
+  renderSummary();
+</script>
+</body>
+</html>
