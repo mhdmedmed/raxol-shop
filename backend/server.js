@@ -1,4 +1,4 @@
-﻿require('dotenv').config();
+require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
@@ -11,9 +11,12 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
 
+// ========== المتغيرات ==========
 const SUPABASE_URL = process.env.SUPABASE_URL?.trim();
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY?.trim();
 const JWT_SECRET = process.env.JWT_SECRET?.trim();
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN?.trim();
+const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID?.trim();
 
 if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !JWT_SECRET) {
   console.error('❌ إعدادات البيئة ناقصة');
@@ -24,6 +27,32 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false }
 });
 
+// ========== Telegram Helper ==========
+async function sendTelegramMessage(text, buttons = null) {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+    console.warn('⚠️ Telegram غير مهيأ');
+    return;
+  }
+  try {
+    const payload = {
+      chat_id: TELEGRAM_CHAT_ID,
+      text,
+      parse_mode: 'HTML'
+    };
+    if (buttons) payload.reply_markup = { inline_keyboard: buttons };
+
+    const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) console.error('⚠️ Telegram send failed:', res.status);
+  } catch (err) {
+    console.error('❌ Telegram error:', err.message);
+  }
+}
+
+// ========== أدوات معالجة الأخطاء ==========
 function logError(label, err) {
   console.error(`\n❌ ${label}`);
   console.error('Message:', err?.message || err);
@@ -44,8 +73,10 @@ function checkSupabaseError(error, label) {
   if (error) throw new Error(`${label}: ${error.message || 'خطأ في قاعدة البيانات'}`, { cause: error });
 }
 
+// ========== خدمة الواجهة ==========
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
+// ========== Middleware المصادقة ==========
 function auth(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer '))
@@ -59,7 +90,7 @@ function auth(req, res, next) {
   }
 }
 
-/* ========== 1. تسجيل تاجر ========== */
+/* ========== 1. تسجيل تاجر (مع موافقة Telegram) ========== */
 app.post('/api/register', async (req, res) => {
   try {
     const { email, password, storeName, slug } = req.body || {};
@@ -83,18 +114,39 @@ app.post('/api/register', async (req, res) => {
 
     const hash = await bcrypt.hash(password, 10);
 
+    // إنشاء المتجر بحالة pending
     const { data: store, error: storeErr } = await supabase
-      .from('stores').insert({ slug: cleanSlug, name: cleanStoreName }).select().single();
+      .from('stores')
+      .insert({ slug: cleanSlug, name: cleanStoreName, status: 'pending' })
+      .select().single();
     checkSupabaseError(storeErr, 'خطأ في إنشاء المتجر');
 
     const { error: userErr } = await supabase
-      .from('users').insert({ email: cleanEmail, password_hash: hash, store_id: store.id });
+      .from('users')
+      .insert({ email: cleanEmail, password_hash: hash, store_id: store.id });
     if (userErr) {
       await supabase.from('stores').delete().eq('id', store.id);
       checkSupabaseError(userErr, 'خطأ في إنشاء المستخدم');
     }
 
-    return res.status(201).json({ message: 'تم إنشاء المتجر', store });
+    // إشعار Telegram
+    await sendTelegramMessage(
+      `🆕 <b>تاجر جديد</b>\n\n` +
+      `🏪 اسم المتجر: <b>${cleanStoreName}</b>\n` +
+      `🔗 الرابط: <code>${cleanSlug}</code>\n` +
+      `📧 البريد: <code>${cleanEmail}</code>`,
+      [
+        [
+          { text: '✅ موافقة', callback_data: `approve:${store.id}` },
+          { text: '❌ رفض', callback_data: `reject:${store.id}` }
+        ]
+      ]
+    );
+
+    return res.status(201).json({
+      message: 'تم إنشاء المتجر — قيد المراجعة',
+      store
+    });
   } catch (err) {
     return handleError(res, 'REGISTER ERROR', err);
   }
@@ -123,13 +175,18 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
-/* ========== 3. جلب متجر عام ========== */
+/* ========== 3. جلب متجر عام (مع حماية pending) ========== */
 app.get('/api/store/:slug', async (req, res) => {
   try {
     const { data: store, error } = await supabase
       .from('stores').select('*').eq('slug', req.params.slug).maybeSingle();
     checkSupabaseError(error, 'خطأ في جلب المتجر');
     if (!store) return res.status(404).json({ error: 'المتجر غير موجود' });
+
+    // منع المتاجر غير المفعلة
+    if (store.status && store.status !== 'active') {
+      return res.status(403).json({ error: 'المتجر قيد المراجعة — لم يتم تفعيله بعد' });
+    }
 
     const { data: categories } = await supabase.from('categories').select('*').eq('store_id', store.id);
     const { data: products } = await supabase.from('products').select('*').eq('store_id', store.id);
@@ -190,8 +247,10 @@ app.post('/api/orders', async (req, res) => {
     if (!store_slug || !customer_name || !items)
       return res.status(400).json({ error: 'بيانات الطلب ناقصة' });
 
-    const { data: store } = await supabase.from('stores').select('id').eq('slug', store_slug).maybeSingle();
+    const { data: store } = await supabase.from('stores').select('id, status').eq('slug', store_slug).maybeSingle();
     if (!store) return res.status(404).json({ error: 'المتجر غير موجود' });
+    if (store.status && store.status !== 'active')
+      return res.status(403).json({ error: 'المتجر قيد المراجعة' });
 
     const { data, error } = await supabase.from('orders').insert({
       store_id: store.id, customer_name, customer_phone, customer_address, items, total,
@@ -290,7 +349,36 @@ app.put('/api/store-settings', auth, async (req, res) => {
   }
 });
 
-/* ========== 13. مسار متجر العميل ========== */
+/* ========== 13. Webhook تلقي أزرار Telegram ========== */
+app.post('/api/telegram/webhook', async (req, res) => {
+  try {
+    const update = req.body;
+    if (update.callback_query) {
+      const { data, id } = update.callback_query;
+      const [action, storeId] = data.split(':');
+
+      if (action === 'approve') {
+        await supabase.from('stores').update({ status: 'active' }).eq('id', storeId);
+        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ callback_query_id: id, text: '✅ تم تفعيل المتجر' })
+        });
+      } else if (action === 'reject') {
+        await supabase.from('stores').update({ status: 'rejected' }).eq('id', storeId);
+        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ callback_query_id: id, text: '❌ تم رفض المتجر' })
+        });
+      }
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Telegram webhook error:', err);
+    res.json({ ok: true });
+  }
+});
+
+/* ========== 14. مسار متجر العميل ========== */
 app.get('/store/:slug', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'frontend', 'index.html'));
 });
@@ -309,5 +397,6 @@ app.listen(PORT, () => {
   console.log('✅ RAXOL SERVER STARTED');
   console.log(`✅ Port: ${PORT}`);
   console.log('✅ Supabase client initialized');
+  console.log('✅ Telegram:', TELEGRAM_BOT_TOKEN ? 'مفعل' : 'غير مفعل');
   console.log('================================');
 });

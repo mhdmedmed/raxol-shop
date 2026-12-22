@@ -70,7 +70,7 @@ document.getElementById('registerForm').addEventListener('submit',async(e)=>{
     const data=await res.json();
     if(!res.ok) throw new Error(data.error||'حدث خطأ');
     msg.className='msg success';
-	msg.textContent='✅ تم إنشاء متجرك! رابطك: '+window.location.origin+'/store/'+data.store.slug;
+	msg.textContent='✅ تم إنشاء متجرك! سيتم مراجعته من قبل الإدارة قريباً.';
     msg.style.display='block';
     setTimeout(()=>location.href='login.html',2500);
   }catch(err){
