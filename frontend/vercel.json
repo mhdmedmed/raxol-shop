@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/store/:slug", "destination": "/index.html" },
+    { "source": "/(.*)", "destination": "/$1" }
+  ]
+}
