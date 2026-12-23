@@ -1,6 +1,6 @@
 {
-  "rewrites": [
-    { "source": "/", "destination": "/landing.html" },
-    { "source": "/store/:slug", "destination": "/index.html" }
+  "routes": [
+    { "src": "/store/(.*)", "dest": "/index.html" },
+    { "src": "/", "dest": "/landing.html" }
   ]
 }
