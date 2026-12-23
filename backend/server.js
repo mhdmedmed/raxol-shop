@@ -391,6 +391,21 @@ app.use((err, req, res, next) => {
   return res.status(500).json({ error: 'خطأ داخلي' });
 });
 
+/* ========== 15. جلب قائمة المتاجر النشطة (عام) ========== */
+app.get('/api/stores', async (req, res) => {
+  try {
+    const { data: stores, error } = await supabase
+      .from('stores')
+      .select('id, slug, name, logo_url, primary_color, created_at')
+      .eq('status', 'active')
+      .order('created_at', { ascending: false });
+
+    checkSupabaseError(error, 'خطأ في جلب المتاجر');
+    return res.json(stores || []);
+  } catch (err) {
+    return handleError(res, 'GET STORES ERROR', err);
+  }
+});
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log('================================');

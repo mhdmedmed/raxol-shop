@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAXOL Shop — منصة المتاجر الإلكترونية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+  body { background: #f4f7fb; color: #1e293b; }
+
+  /* ===== Hero ===== */
+  .hero {
+    background: linear-gradient(135deg, #0a2540 0%, #1a56db 100%);
+    color: #fff;
+    padding: 80px 5%;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="rgba(255,255,255,0.05)"/></svg>');
+    background-size: 300px;
+    opacity: 0.5;
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+  .hero h1 {
+    font-size: 48px; font-weight: 900; margin-bottom: 20px;
+    line-height: 1.2;
+  }
+  .hero h1 span { color: #facc15; }
+  .hero p {
+    font-size: 18px; opacity: 0.95; margin-bottom: 35px;
+    line-height: 1.7;
+  }
+  .hero-buttons {
+    display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;
+  }
+  .btn-hero {
+    padding: 15px 40px; border-radius: 10px;
+    text-decoration: none; font-weight: 800; font-size: 16px;
+    transition: .2s; display: inline-flex; align-items: center; gap: 10px;
+  }
+  .btn-primary { background: #facc15; color: #0a2540; }
+  .btn-primary:hover { background: #eab308; transform: translateY(-2px); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.15); color: #fff;
+    border: 2px solid rgba(255,255,255,0.3);
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.25); }
+
+  /* ===== Features ===== */
+  .features {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px; padding: 60px 5%;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .feature-card {
+    background: #fff; border-radius: 16px; padding: 30px;
+    text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    transition: .3s;
+  }
+  .feature-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+  .feature-card i {
+    font-size: 48px; color: #1a56db; margin-bottom: 20px;
+    background: #eef2ff; width: 90px; height: 90px; line-height: 90px;
+    border-radius: 50%; display: inline-block;
+  }
+  .feature-card h3 { font-size: 18px; margin-bottom: 10px; color: #0a2540; }
+  .feature-card p { font-size: 14px; color: #64748b; line-height: 1.6; }
+
+  /* ===== Stores Section ===== */
+  .stores-section { padding: 20px 5% 60px; max-width: 1200px; margin: 0 auto; }
+  .section-title {
+    font-size: 32px; font-weight: 900; text-align: center;
+    margin-bottom: 10px; color: #0a2540;
+  }
+  .section-subtitle {
+    text-align: center; color: #64748b; margin-bottom: 40px; font-size: 16px;
+  }
+  .stores-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .store-card {
+    background: #fff; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06); transition: .3s;
+    text-decoration: none; color: inherit; display: block;
+  }
+  .store-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+  .store-header {
+    height: 100px; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 40px; font-weight: 900;
+    position: relative;
+  }
+  .store-body { padding: 20px; }
+  .store-body h3 {
+    font-size: 18px; margin-bottom: 8px; color: #0a2540;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .store-body .slug {
+    font-size: 13px; color: #64748b;
+    direction: ltr; text-align: right;
+    margin-bottom: 15px;
+  }
+  .store-visit {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: #1a56db; font-weight: 700; font-size: 14px;
+  }
+  .store-visit i { font-size: 12px; }
+
+  .empty-stores {
+    text-align: center; padding: 60px 20px; color: #64748b;
+    background: #fff; border-radius: 16px;
+  }
+  .empty-stores i { font-size: 64px; color: #cbd5e1; margin-bottom: 20px; display: block; }
+
+  /* ===== Footer ===== */
+  .footer {
+    background: #0a2540; color: #fff; padding: 40px 5%;
+    text-align: center; font-size: 14px;
+  }
+  .footer .logo {
+    font-size: 24px; font-weight: 900; margin-bottom: 15px;
+  }
+  .footer .logo span { color: #facc15; }
+  .footer p { opacity: 0.8; }
+
+  /* ===== Loading ===== */
+  .loading {
+    text-align: center; padding: 60px; color: #64748b;
+  }
+  .loading i { font-size: 40px; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 32px; }
+    .hero p { font-size: 16px; }
+    .btn-hero { padding: 12px 25px; font-size: 14px; }
+    .section-title { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-content">
+    <h1>منصة <span>RAXOL Shop</span> لإنشاء متجرك الإلكتروني</h1>
+    <p>
+      أنشئ متجرك الإلكتروني في دقيقة واحدة — مجاناً، بدون بطاقة، وبدون خبرة تقنية.
+      كل ما تحتاجه: اسم متجرك، منتجاتك، ورابط تشاركه مع عملائك.
+    </p>
+    <div class="hero-buttons">
+      <a href="register.html" class="btn-hero btn-primary">
+        <i class="fa-solid fa-rocket"></i>
+        أنشئ متجرك الآن
+      </a>
+      <a href="#stores" class="btn-hero btn-secondary">
+        <i class="fa-solid fa-store"></i>
+        تصفح المتاجر
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features">
+  <div class="feature-card">
+    <i class="fa-solid fa-bolt"></i>
+    <h3>إنشاء فوري</h3>
+    <p>أنشئ متجرك في أقل من دقيقة، بدون خبرة تقنية.</p>
+  </div>
+  <div class="feature-card">
+    <i class="fa-solid fa-palette"></i>
+    <h3>هوية خاصة</h3>
+    <p>اختر لون متجرك، شعارك، واسمك — ليظهر بلمستك.</p>
+  </div>
+  <div class="feature-card">
+    <i class="fa-solid fa-cart-shopping"></i>
+    <h3>سلة ودفع</h3>
+    <p>سلة تسوق كاملة، صفحة دفع، وإدارة الطلبات بسهولة.</p>
+  </div>
+  <div class="feature-card">
+    <i class="fa-solid fa-truck-fast"></i>
+    <h3>الدفع عند الاستلام</h3>
+    <p>ادعم الدفع عند الاستلام لتسهيل الشراء على عملائك.</p>
+  </div>
+  <div class="feature-card">
+    <i class="fa-solid fa-chart-line"></i>
+    <h3>لوحة تحكم</h3>
+    <p>أدر منتجاتك، طلباتك، وإعدادات متجرك من مكان واحد.</p>
+  </div>
+  <div class="feature-card">
+    <i class="fa-solid fa-shield-halved"></i>
+    <h3>آمن وموثوق</h3>
+    <p>حماية كاملة للبيانات، ومراجعة للمتاجر قبل النشر.</p>
+  </div>
+</section>
+
+<!-- Stores -->
+<section class="stores-section" id="stores">
+  <h2 class="section-title">🏪 المتاجر النشطة</h2>
+  <p class="section-subtitle">تصفح المتاجر المتاحة على المنصة</p>
+  <div id="stores-grid" class="stores-grid">
+    <div class="loading">
+      <i class="fa-solid fa-spinner"></i>
+      <p style="margin-top:15px">جاري تحميل المتاجر...</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="logo">RAXOL <span>Shop</span></div>
+  <p>منصة متعددة المتاجر — كل تاجر له متجره الخاص</p>
+  <p style="margin-top:10px;font-size:12px;opacity:0.6">
+    © 2026 RAXOL Shop. جميع الحقوق محفوظة.
+  </p>
+</footer>
+
+<script>
+  const API_URL = 'https://raxol-shop-production.up.railway.app';
+
+  async function loadStores() {
+    const grid = document.getElementById('stores-grid');
+    try {
+      const res = await fetch(`${API_URL}/api/stores`);
+      const stores = await res.json();
+
+      if (!stores.length) {
+        grid.innerHTML = `
+          <div class="empty-stores" style="grid-column:1/-1">
+            <i class="fa-solid fa-store-slash"></i>
+            <h3 style="color:#0a2540;margin-bottom:10px">لا توجد متاجر بعد</h3>
+            <p style="margin-bottom:20px">كن أول من ينشئ متجراً على المنصة!</p>
+            <a href="register.html" class="btn-hero btn-primary" style="display:inline-flex">
+              <i class="fa-solid fa-rocket"></i> أنشئ متجرك
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = stores.map(s => {
+        const color = s.primary_color || '#0a2540';
+        const firstLetter = (s.name || '?').trim()[0] || '?';
+        return `
+          <a href="store/${s.slug}" class="store-card">
+            <div class="store-header" style="background: linear-gradient(135deg, ${color}, ${color}cc)">
+              ${s.logo_url
+                ? `<img src="${s.logo_url}" alt="${s.name}" style="max-height:70px;max-width:80%;object-fit:contain">`
+                : firstLetter
+              }
+            </div>
+            <div class="store-body">
+              <h3>${s.name}</h3>
+              <div class="slug">/store/${s.slug}</div>
+              <span class="store-visit">
+                <i class="fa-solid fa-arrow-left"></i>
+                زيارة المتجر
+              </span>
+            </div>
+          </a>
+        `;
+      }).join('');
+    } catch (err) {
+      console.error('فشل تحميل المتاجر:', err);
+      grid.innerHTML = `
+        <div class="empty-stores" style="grid-column:1/-1">
+          <i class="fa-solid fa-triangle-exclamation" style="color:#dc2626"></i>
+          <p>تعذر تحميل المتاجر. تحقق من الاتصال.</p>
+        </div>
+      `;
+    }
+  }
+
+  loadStores();
+</script>
+</body>
+</html>
